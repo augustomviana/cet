@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Senac Paraná · Documentos CET</title>
+    <meta name="robots" content="noindex, nofollow" />
+    <link rel="stylesheet" href="https://edu.pr.senac.br/cet/ecossistema-digital/home/assets/index-DftQA9Ld.css" />
+  </head>
+  <body>
+    <div class="min-h-screen" style="background-color: rgb(254, 244, 230);">
+      <header
+        class="px-6 py-5"
+        style="background-color: rgb(255, 190, 85); border: 1px solid rgb(255, 190, 85); box-shadow: none;"
+      >
+        <div class="max-w-7xl mx-auto">
+          <div class="flex items-center gap-3 mb-1">
+            <span class="text-xs font-semibold tracking-widest uppercase" style="color: #000000; opacity: 0.6;">
+              Senac Paraná · Documentos CET
+            </span>
+          </div>
+          <h1 class="text-2xl font-bold" style="font-family: 'DM Sans', sans-serif; color: #000000;">
+            Modelos e Documentos de Acolhimento
+          </h1>
+          <p class="text-sm mt-1" style="color: #000000; opacity: 0.7;">
+            Acesse e baixe os formulários e modelos de ofício editáveis (.docx) para uso institucional.
+          </p>
+        </div>
+      </header>
+
+      <main class="max-w-7xl mx-auto px-6 py-6 pb-16" style="background-color: rgb(254, 244, 230);">
+        <div id="cards-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4"></div>
+      </main>
+    </div>
+
+    <dialog
+      id="doc-modal"
+      class="bg-white rounded-2xl border border-gray-100 shadow-sm p-4"
+      style="max-width: 520px; width: calc(100% - 2rem); margin: auto;"
+    >
+      <h2 id="modal-titulo" class="font-bold text-gray-900 text-sm mb-2" style="font-family: 'DM Sans', sans-serif;"></h2>
+      <p id="modal-arquivo" class="text-xs text-gray-500 mb-2"></p>
+      <p id="modal-detalhes" class="text-xs text-gray-500 leading-relaxed mb-4"></p>
+      <div class="flex items-center justify-between">
+        <a
+          id="modal-download"
+          download
+          class="text-xs font-semibold px-3 py-1.5 rounded-lg transition-opacity hover:opacity-90"
+          style="background-color: rgb(244, 121, 32); color: rgb(255, 255, 255);"
+        >
+          Baixar .docx
+        </a>
+        <button
+          id="modal-fechar"
+          type="button"
+          class="text-xs font-semibold hover:underline"
+          style="color: rgb(244, 121, 32); background: transparent; border: 0; cursor: pointer;"
+        >
+          Fechar
+        </button>
+      </div>
+    </dialog>
+
+    <script>
+      const ESTILO_TITULO = "font-family: 'DM Sans', sans-serif;";
+      const COR_LARANJA = "rgb(244, 121, 32)";
+      const ORIENTACAO_OFICIO =
+        "Utilize o layout institucional do Senac ao preencher e enviar este ofício (ou adeque para Senac/Sesc em parcerias). Numere e guarde uma cópia e apague todos os trechos em verde antes de enviar.";
+
+      const DOCUMENTOS = [
+        {
+          icone: "📋",
+          titulo: "08. Ficha de Revelação Espontânea",
+          resumo: "Registro da Revelação Espontânea. Documento sigiloso e urgente para registro do acolhimento e relato.",
+          detalhes:
+            "Documento sigiloso e urgente. Contém campos para data e hora do acolhimento, unidade Senac e dados de quem fez o relato.",
+          arquivo: "08. Ficha_de_Revelacao_Espontanea_VF_rev.docx"
+        },
+        {
+          icone: "📄",
+          titulo: "09. Ofício ao Órgão da Rede de Proteção",
+          resumo:
+            "Modelo de ofício para comunicação a serviços da rede de proteção (UBS, CAPS, Conselho Tutelar, CRAS, CREAS, etc.).",
+          detalhes: ORIENTACAO_OFICIO,
+          arquivo: "09. Oficio_Orgao_Rede_de_Protecao_VF_rev.docx"
+        },
+        {
+          icone: "✉️",
+          titulo: "10. Carta de Encaminhamento (+18 anos)",
+          resumo: "Modelo de carta de encaminhamento para pessoa estudante com mais de 18 anos junto à rede de proteção.",
+          detalhes: ORIENTACAO_OFICIO,
+          arquivo: "10. Carta_de_Encaminhamento_Maiores_de_18_VF_rev.docx"
+        }
+      ];
+
+      function criarElemento(tag, opcoes = {}, filhos = []) {
+        const el = document.createElement(tag);
+        if (opcoes.className) el.className = opcoes.className;
+        if (opcoes.style) el.setAttribute("style", opcoes.style);
+        if (opcoes.text) el.textContent = opcoes.text;
+        if (opcoes.attrs) {
+          for (const [chave, valor] of Object.entries(opcoes.attrs)) {
+            el.setAttribute(chave, valor);
+          }
+        }
+        filhos.forEach((filho) => el.appendChild(filho));
+        return el;
+      }
+
+      function urlArquivo(nomeArquivo) {
+        return "./" + encodeURIComponent(nomeArquivo);
+      }
+
+      const modal = document.getElementById("doc-modal");
+      const modalTitulo = document.getElementById("modal-titulo");
+      const modalArquivo = document.getElementById("modal-arquivo");
+      const modalDetalhes = document.getElementById("modal-detalhes");
+      const modalDownload = document.getElementById("modal-download");
+
+      document.getElementById("modal-fechar").addEventListener("click", () => modal.close());
+      modal.addEventListener("click", (evento) => {
+        if (evento.target === modal) modal.close();
+      });
+
+      function abrirDetalhes(doc) {
+        modalTitulo.textContent = doc.titulo;
+        modalArquivo.textContent = "Arquivo: " + doc.arquivo;
+        modalDetalhes.textContent = doc.detalhes;
+        modalDownload.setAttribute("href", urlArquivo(doc.arquivo));
+        modalDownload.setAttribute("download", doc.arquivo);
+        modal.showModal();
+      }
+
+      const grid = document.getElementById("cards-grid");
+
+      DOCUMENTOS.forEach((doc) => {
+        const botaoAcessar = criarElemento("a", {
+          className: "text-xs font-semibold px-3 py-1.5 rounded-lg transition-opacity hover:opacity-90",
+          style: `background-color: ${COR_LARANJA}; color: rgb(255, 255, 255);`,
+          text: "Acesse aqui",
+          attrs: { href: urlArquivo(doc.arquivo), download: doc.arquivo }
+        });
+
+        const botaoSaibaMais = criarElemento("button", {
+          className: "text-xs font-semibold hover:underline",
+          style: `color: ${COR_LARANJA}; background: transparent; border: 0; cursor: pointer;`,
+          text: "Saiba mais",
+          attrs: { type: "button" }
+        });
+        botaoSaibaMais.addEventListener("click", () => abrirDetalhes(doc));
+
+        const card = criarElemento(
+          "div",
+          {
+            className:
+              "text-left bg-white rounded-2xl border border-gray-100 shadow-sm hover:shadow-md hover:-translate-y-0.5 transition-all duration-200 overflow-hidden flex flex-col"
+          },
+          [
+            criarElemento("div", { className: "h-28 flex items-center justify-center" }, [
+              criarElemento("span", { className: "text-5xl", text: doc.icone })
+            ]),
+            criarElemento("div", { className: "p-4 flex-1" }, [
+              criarElemento("h3", {
+                className: "font-semibold text-gray-900 text-sm leading-tight mb-2",
+                style: ESTILO_TITULO,
+                text: doc.titulo
+              }),
+              criarElemento("p", {
+                className: "text-xs text-gray-500 leading-relaxed line-clamp-3",
+                text: doc.resumo
+              })
+            ]),
+            criarElemento("div", { className: "px-4 pb-4 flex items-center justify-between" }, [
+              botaoAcessar,
+              botaoSaibaMais
+            ])
+          ]
+        );
+
+        grid.appendChild(card);
+      });
+    </script>
+  </body>
+</html>
